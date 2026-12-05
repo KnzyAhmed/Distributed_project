@@ -71,7 +71,7 @@ src/
   unified_image.png             default "access denied" image
 p2p-image-sharing-gui/          desktop app for peers (Tauri + React)
 serverGui/                      cluster dashboard (Tauri + React, prototype)
-stress-tests/                   raw stress-test reports (see below)
+stress-tests/                   raw stress-test reports, one folder per scenario
 docs/                           project brief, Phase 1 setup guide, final report
 servers.conf                    cloud server addresses
 run_stress_loops.sh             runs the stress test at increasing load
@@ -159,14 +159,15 @@ cargo build --release --bin stress_test
 ```
 
 The tool retries with exponential backoff, follows leader changes and checks that every returned image is a valid
-PNG. The reports in `stress-tests/` (3-server cluster, November 2025) show:
+PNG. The reports in [`stress-tests/`](stress-tests/) (3-server cluster, November 2025; every run is listed in
+[`stress-tests/README.md`](stress-tests/README.md)) show:
 
 | Scenario (`stress-tests/` folder) | Requests per run | Success rate | Average response time |
 |---|---|---|---|
 | Load balancing, no faults (`lb-no-faults/`) | 100 – 1,000 | 99.3 – 100% | 4 s – 86 s |
 | No load balancing (`no-lb/`) | 100 – 1,000 | 100% in 9 of 10 runs (81.5% in one) | 4 s – 40 s |
 | Load balancing, servers crashed during the run (`lb-with-fault-injection/`) | 100 – 1,000 | 62 – 94% | 5 s – 314 s |
-| Peak run (`peak-10000req-100threads.txt`) | 10,000 on 100 threads | 98.1% | 45 s |
+| Peak run (`peak/`) | 10,000 on 100 threads | 98.1% | 45 s |
 
 `early-runs/` holds the first trial runs. Every image that came back was a valid PNG. At the higher loads in these
 runs, the cluster without load balancing had lower average response times than the one with it.
