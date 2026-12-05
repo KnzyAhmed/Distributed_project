@@ -52,6 +52,23 @@ flowchart LR
 4. The owner can later change the quota, or set it to zero to revoke access. If the other user is offline, the
    directory service stores the update and delivers it the next time they come online.
 
+### Design choices
+
+- **Raft rather than the Bully algorithm.** With Bully, a recovered server with a higher ID immediately forces a new
+  election and takes over from a working leader. In Raft a recovered server rejoins as a follower, so a recovery
+  does not disrupt the cluster.
+- **Only the leader accepts client requests.** Followers turn requests away and the client retries until it reaches
+  the leader, which gives every request a single, consistent entry point. The leader then delegates the work as
+  described above, so it coordinates without doing all of it.
+- **A single surviving server keeps working.** If a server cannot reach any of its peers during an election, it
+  promotes itself to leader instead of waiting for a majority that cannot form, so the service stays up with only
+  one server left (`src/raft.rs`).
+- **Async networking, separate threads for heavy work.** Servers run on the Tokio async runtime, which handles many
+  client connections, Raft heartbeats and metrics requests on a small pool of threads. The CPU-heavy steganography
+  runs on a separate blocking thread pool so it never stalls that event loop.
+- **TCP everywhere.** Raft messages, client requests and image transfers all need reliable, ordered delivery, which
+  TCP provides without extra application logic.
+
 ## Repository layout
 
 ```
