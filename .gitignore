@@ -1,0 +1,15 @@
+# Rust build output
+/target/
+**/src-tauri/target/
+
+# Node / front-end build output
+node_modules/
+dist/
+
+# Runtime state written by the directory servers and clients
+directory_state_*.json
+encrypted/
+encrypted_lsb_image.png
+viewable_image.png
+
+.DS_Store
