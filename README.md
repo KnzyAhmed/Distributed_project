@@ -8,6 +8,10 @@ even while that user is offline.
 Built for CSCE 4411 *Fundamentals of Distributed Systems* at The American University in Cairo (Fall 2025,
 Dr. Amr El Kadi) by **Michael Reda, Knzy Elmasry, Freddy Amgad and Andrew Aziz**.
 
+**▶ [Try the interactive simulation](https://knzyahmed.github.io/Distributed_project/)**: watch the servers elect a
+leader, crash one, send images through the load balancer, and follow a photo being shared and revoked, all in your
+browser. The page also charts the recorded stress-test results.
+
 > This is a cleaned-up fork of the team repository,
 > [michaelreda20/Distributed_project](https://github.com/michaelreda20/Distributed_project). It is built from the
 > team's final branch, which holds the complete Phase 2 code, with build output removed and the files reorganised.
@@ -89,7 +93,7 @@ src/
 p2p-image-sharing-gui/          desktop app for peers (Tauri + React)
 serverGui/                      cluster dashboard (Tauri + React, prototype)
 stress-tests/                   raw stress-test reports, one folder per scenario
-docs/                           project brief, Phase 1 setup guide, final report
+docs/                           project reports, and the simulation website (index.html, sim.js)
 servers.conf                    cloud server addresses
 run_stress_loops.sh             runs the stress test at increasing load
 my_image.png                    sample image
@@ -121,7 +125,7 @@ cargo run --release --bin server -- 8082 server3 127.0.0.1:8080 127.0.0.1:8081
 ```
 
 Each server also uses its port + 1000 for Raft messages, + 2000 for load metrics and + 3000 for delegated work.
-A leader is elected within a few seconds (election timeout 3-6 s, heartbeat every second).
+A leader is elected within a few seconds (election timeout 4-10 s, heartbeat every 2 s).
 
 ### 2. Start the directory service (three terminals)
 

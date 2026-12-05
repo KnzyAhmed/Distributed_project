@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud P2P Image Sharing: interactive simulation</title>
+<meta name="description" content="Browser simulation of a Rust distributed system: Raft leader election, load balancing, peer-to-peer image sharing with revocable access, and recorded stress-test results.">
+<link rel="stylesheet" href="sim.css">
+</head>
+<body>
+<div class="wrap"><div class="frame">
+<header>
+<pre class="ascii" aria-label="Cloud P2P Image Sharing, interactive simulation">
+╔═══════════════════════════════════════════════════════════════════════════╗
+║            CLOUD P2P IMAGE SHARING · INTERACTIVE SIMULATION               ║
+║          Rust · Raft · Load balancing · P2P sharing · Fall 2025           ║
+║                [DISTRIBUTED ELECTION • FAULT TOLERANCE]                   ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+</pre>
+  <p class="lede">A cloud cluster embeds viewing permissions inside each image; users then share images directly with
+    each other, and the owner can change or revoke access later, even while the other user is offline.</p>
+  <p class="notice"><strong>▶ This page is a simulation running in your browser.</strong> The real system is the Rust
+    code in the repository. The simulation follows that code's rules (Raft timeouts, the load-score formula, the
+    single-server rule, the offline queue); the charts at the bottom show the team's recorded stress-test results.</p>
+  <p class="links"><a class="btn primary" href="https://github.com/KnzyAhmed/Distributed_project">View code on GitHub</a>
+    <a class="btn" href="#cluster">Cluster</a><a class="btn" href="#sharing">Sharing</a><a class="btn" href="#results">Results</a></p>
+</header>
+
+<main>
+
+<section id="cluster" class="panel">
+  <div class="panel-head">
+    <h2>1. The cloud cluster</h2>
+    <p>Three servers elect a leader with <strong>Raft</strong>. The leader sends a heartbeat every 2&nbsp;s; a follower that
+      hears nothing for a random 4–10&nbsp;s starts an election and needs 2 of 3 votes. Clients must go through the leader,
+      which gives each image to the server with the <strong>lowest load score</strong>
+      (0.4&nbsp;× CPU + 0.4&nbsp;× connections + 0.2&nbsp;× response time). If a server can reach none of its peers,
+      it leads on its own so the service stays up.</p>
+  </div>
+  <div class="cluster-grid">
+    <div class="stage">
+      <svg id="clusterSvg" viewBox="0 0 640 430" role="img" aria-label="Three servers and a client exchanging messages"></svg>
+      <ul class="legend" aria-label="Message types">
+        <li><span class="dot hb"></span>Heartbeat</li>
+        <li><span class="dot vote"></span>Vote</li>
+        <li><span class="dot req"></span>Client request</li>
+        <li><span class="dot fwd"></span>Delegated work</li>
+        <li><span class="dot res"></span>Protected image</li>
+        <li><span class="dot rej"></span>Rejected / retry</li>
+      </ul>
+    </div>
+    <div class="side">
+      <div class="controls">
+        <div class="row">
+          <button id="send1" class="btn primary">Send 1 image</button>
+          <button id="send10" class="btn">Send 10 images</button>
+        </div>
+        <div class="row" id="crashRow"></div>
+        <div class="row">
+          <label>Speed <select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label>
+          <button id="resetCluster" class="btn ghost">Reset</button>
+        </div>
+      </div>
+      <dl class="counters">
+        <div><dt>Sent</dt><dd id="cSent">0</dd></div>
+        <div><dt>Protected</dt><dd id="cDone">0</dd></div>
+        <div><dt>Retries</dt><dd id="cRetry">0</dd></div>
+        <div><dt>Failed</dt><dd id="cFail">0</dd></div>
+      </dl>
+      <p class="hint">Try this: send 10 images, then crash the leader while they are in flight.</p>
+      <div class="log-head"><span>∿ SYSTEM LOGS</span><span id="health">CLUSTER_HEALTH: HEALTHY</span></div>
+      <ol id="clusterLog" class="log" aria-live="polite"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="sharing" class="panel">
+  <div class="panel-head">
+    <h2>2. Sharing between peers</h2>
+    <p>Images travel directly between users. The replicated <strong>directory service</strong> only tracks who is
+      online, what they share and pending requests, and it holds permission changes for users who are offline
+      (a user counts as offline after 30&nbsp;s without a heartbeat).</p>
+  </div>
+  <div class="share-grid">
+    <div class="stage">
+      <svg id="shareSvg" viewBox="0 0 640 300" role="img" aria-label="Alice, Bob and the directory service"></svg>
+    </div>
+    <div class="side">
+      <div class="controls" id="shareControls"></div>
+      <div class="viewer">
+        <div class="viewer-head"><span>Bob's screen</span><span id="quota">No image yet</span></div>
+        <div id="screen" class="screen empty">Bob has not received any image</div>
+      </div>
+    </div>
+  </div>
+  <ol id="shareLog" class="log wide" aria-live="polite"></ol>
+</section>
+
+<section id="results" class="panel">
+  <div class="panel-head">
+    <h2>3. Recorded stress-test results</h2>
+    <p>Real runs of the project's <code>stress_test</code> tool against a 3-server cluster (November 2025). A request
+      only counts as successful if the returned image is a valid PNG. Source files:
+      <a href="https://github.com/KnzyAhmed/Distributed_project/tree/cleanup/stress-tests">stress-tests/</a>.</p>
+  </div>
+  <div class="tiles" id="peakTiles"></div>
+  <div class="charts">
+    <figure class="chart" id="chartSuccess"></figure>
+    <figure class="chart" id="chartTime"></figure>
+  </div>
+  <details class="table-view">
+    <summary>Show the data as a table</summary>
+    <div id="dataTable"></div>
+  </details>
+</section>
+
+</main>
+<footer class="foot">
+  <p>Built by Michael Reda, Knzy Elmasry, Freddy Amgad and Andrew Aziz for CSCE 4411 <em>Fundamentals of Distributed
+    Systems</em> at The American University in Cairo, supervised by Dr. Amr El Kadi.
+    <a href="https://github.com/KnzyAhmed/Distributed_project">Source code and setup guide</a>.</p>
+</footer>
+</div></div>
+<script src="stress-data.js"></script>
+<script src="sim.js"></script>
+</body>
+</html>
