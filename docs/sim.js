@@ -225,7 +225,7 @@
       }
     }
     const c = POS.C;
-    s.push(`<rect class="node-ring" x="${c.x - 70}" y="${c.y - 24}" width="140" height="44" rx="10" style="stroke:var(--text-secondary)"/>`);
+    s.push(`<rect class="node-ring" x="${c.x - 100}" y="${c.y - 24}" width="200" height="44" rx="10" style="stroke:var(--text-secondary)"/>`);
     s.push(`<text class="node-title" x="${c.x}" y="${c.y - 4}" text-anchor="middle">Client</text>`);
     s.push(`<text class="node-sub" x="${c.x}" y="${c.y + 12}" text-anchor="middle">${queue.length} waiting · ${inflight} in flight</text>`);
     for (const p of packets) {

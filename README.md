@@ -8,6 +8,11 @@ even while that user is offline.
 Built for CSCE 4411 *Fundamentals of Distributed Systems* at The American University in Cairo (Fall 2025,
 Dr. Amr El Kadi) by **Michael Reda, Knzy Elmasry, Freddy Amgad and Andrew Aziz**.
 
+[![Simulation of the cluster: three servers elect a leader with Raft, the leader delegates images to the least-loaded server, the leader crashes and a new one is elected](docs/demo/cluster-demo.gif)](https://knzyahmed.github.io/Distributed_project/)
+
+*Recording of the browser simulation: the servers elect a leader, the client sends 10 images, the leader crashes
+mid-run, a new leader takes over and the crashed server rejoins. [Full-quality video (MP4)](docs/demo/cluster-demo.mp4).*
+
 **▶ [Try the interactive simulation](https://knzyahmed.github.io/Distributed_project/)**: watch the servers elect a
 leader, crash one, send images through the load balancer, and follow a photo being shared and revoked, all in your
 browser. The page also charts the recorded stress-test results.
